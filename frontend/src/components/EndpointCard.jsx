@@ -33,6 +33,9 @@ export default function EndpointCard({ endpoint, onToggle, onDelete }) {
       </div>
       <div className={styles.meta}>
         <span className={styles.badge}>{endpoint.method}</span>
+        {endpoint.categorie_nume && (
+          <span className={styles.categorie}>{endpoint.categorie_nume}</span>
+        )}
         <span className={styles.state}>
           {endpoint.documented ? "Documentat" : "Nedocumentat"}
         </span>

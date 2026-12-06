@@ -9,7 +9,7 @@
 
 .fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1.3fr);
+  grid-template-columns: minmax(0, 1.2fr) 120px 160px minmax(0, 1.3fr);
   gap: 12px;
 }
 
@@ -36,9 +36,32 @@
   border-color: var(--error-border);
 }
 
+/* Etapa 10: rândul cu bifa „Documentat”, pe o singură linie */
+.fields .checkbox {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: .85rem;
+}
+
+.fields .checkbox input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--purple);
+}
+
 .form button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr) 120px;
+  }
 }
 
 @media (max-width: 700px) {

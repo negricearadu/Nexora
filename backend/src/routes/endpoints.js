@@ -1,56 +1,85 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, validateEndpoint } from "../validation.js";
 
 const router = Router();
 
-let endpoints = [
-  { id: 1, path: "/users/{id}", method: "GET", description: "Returnează un utilizator după id", documented: false },
-  { id: 2, path: "/users", method: "POST", description: "Creează un utilizator nou", documented: false },
-  { id: 3, path: "/users/{id}", method: "DELETE", description: "Șterge un utilizator", documented: false },
-  { id: 4, path: "/projects", method: "GET", description: "Listează proiectele API disponibile", documented: true },
-  { id: 5, path: "/projects/{id}", method: "PUT", description: "Actualizează un proiect API", documented: false },
-];
-let nextId = endpoints.reduce((maxId, endpoint) => Math.max(maxId, endpoint.id), 0) + 1;
+// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
+const DEMO_USER_ID = 1;
 
-function findEndpointIndex(req, res) {
+// JOIN cu categorii, ca răspunsul să conțină și numele categoriei
+const SELECT_ENDPOINT = `
+  SELECT e.id, e.path, e.method, e.description, e.documented, e.categorie_id,
+         c.nume AS categorie_nume, e.created_at
+  FROM endpoints e
+  LEFT JOIN categorii c ON c.id = e.categorie_id
+`;
+
+// MariaDB întoarce BOOLEAN ca 0 sau 1
+function mapEndpoint(row) {
+  return { ...row, documented: Boolean(row.documented) };
+}
+
+async function getEndpoint(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_ENDPOINT} WHERE e.id = ? AND e.user_id = ?`,
+    [id, userId],
+  );
+  return rows.length ? mapEndpoint(rows[0]) : null;
+}
+
+// Validează :id și încarcă endpoint-ul, sau răspunde cu 400 / 404
+async function loadEndpoint(req, res) {
   const id = parseId(req.params.id);
   if (id === null) {
     res.status(400).json({ error: "ID invalid" });
-    return -1;
+    return null;
   }
 
-  const index = endpoints.findIndex((endpoint) => endpoint.id === id);
-  if (index === -1) {
+  const endpoint = await getEndpoint(id, DEMO_USER_ID);
+  if (!endpoint) {
     res.status(404).json({ error: "Endpoint-ul nu există" });
+    return null;
   }
-  return index;
+  return endpoint;
 }
 
-router.get("/", (req, res) => {
-  res.json(endpoints);
+// GET /endpoints
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_ENDPOINT} WHERE e.user_id = ? ORDER BY e.documented ASC, e.created_at DESC, e.id DESC`,
+    [DEMO_USER_ID],
+  );
+  res.json(rows.map(mapEndpoint));
 });
 
-router.get("/:id", (req, res) => {
-  const index = findEndpointIndex(req, res);
-  if (index === -1) return;
-  res.json(endpoints[index]);
+// GET /endpoints/:id
+router.get("/:id", async (req, res) => {
+  const endpoint = await loadEndpoint(req, res);
+  if (endpoint) res.json(endpoint);
 });
 
-router.post("/", (req, res) => {
+// POST /endpoints
+router.post("/", async (req, res) => {
   const { errors, data } = validateEndpoint(req.body);
   if (errors.length > 0) {
     res.status(400).json({ error: errors.join("; ") });
     return;
   }
 
-  const endpoint = { id: nextId++, ...data };
-  endpoints.push(endpoint);
-  res.status(201).json(endpoint);
+  // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
+  const [result] = await pool.query(
+    `INSERT INTO endpoints (user_id, categorie_id, path, method, description, documented)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, data.categorie_id, data.path, data.method, data.description, data.documented],
+  );
+  res.status(201).json(await getEndpoint(result.insertId, DEMO_USER_ID));
 });
 
-router.patch("/:id", (req, res) => {
-  const index = findEndpointIndex(req, res);
-  if (index === -1) return;
+// PATCH /endpoints/:id (modificare parțială)
+router.patch("/:id", async (req, res) => {
+  const endpoint = await loadEndpoint(req, res);
+  if (!endpoint) return;
 
   const { errors, data } = validateEndpoint(req.body, { partial: true });
   if (errors.length > 0) {
@@ -58,15 +87,29 @@ router.patch("/:id", (req, res) => {
     return;
   }
 
-  endpoints[index] = { ...endpoints[index], ...data };
-  res.json(endpoints[index]);
+  const columns = Object.keys(data); // doar câmpurile acceptate de validateEndpoint
+  if (columns.length === 0) {
+    res.status(400).json({ error: "Nimic de actualizat" });
+    return;
+  }
+
+  const set = columns.map((column) => `${column} = ?`).join(", ");
+  await pool.query(
+    `UPDATE endpoints SET ${set} WHERE id = ? AND user_id = ?`,
+    [...columns.map((column) => data[column]), endpoint.id, DEMO_USER_ID],
+  );
+  res.json(await getEndpoint(endpoint.id, DEMO_USER_ID));
 });
 
-router.delete("/:id", (req, res) => {
-  const index = findEndpointIndex(req, res);
-  if (index === -1) return;
+// DELETE /endpoints/:id
+router.delete("/:id", async (req, res) => {
+  const endpoint = await loadEndpoint(req, res);
+  if (!endpoint) return;
 
-  endpoints.splice(index, 1);
+  await pool.query("DELETE FROM endpoints WHERE id = ? AND user_id = ?", [
+    endpoint.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

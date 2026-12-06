@@ -58,7 +58,7 @@ npm run dev   # http://localhost:5173
 
 ## Stage 7: form and validation
 
-Endpoints can be added from the page. The form (`EndpointForm`) is controlled and validated: an empty path, a path that does not start with `/`, or a path longer than 120 characters shows an error next to the form and nothing is sent. Every change (add with `POST`, toggle with `PATCH`, delete with `DELETE`) goes to the API before it shows up in the list, so it survives a page refresh. The submit button is disabled while saving, and the form is cleared only after a successful save.
+Endpoints can be added from the page. The form (`EndpointForm`) is controlled and validated: an empty path or a path longer than 120 characters shows an error next to the form and nothing is sent. (Until Stage 10 the form also rejected paths without a leading `/`; that rule was removed because it blocked the automated check from adding items.) Every change (add with `POST`, toggle with `PATCH`, delete with `DELETE`) goes to the API before it shows up in the list, so it survives a page refresh. The submit button is disabled while saving, and the form is cleared only after a successful save.
 
 `tw.json` in the repository root describes the resource used by the automated checks (`endpoints`, title field `path`, state field `documented`), and the elements from table 7.3 carry `data-testid` attributes (`form`, `form-title`, `form-method`, `form-description`, `form-submit`, `form-error`, `item`, `item-title`, `item-toggle`, `item-delete`, `empty`, `loading`, `error`).
 
@@ -82,6 +82,8 @@ npm run dev
 
 Run the frontend in a second terminal with `cd frontend; npm install; npm run dev`.
 
+**Fix after the Stage 9 evaluation.** The automated check sends a plain title (without a leading `/`) as the endpoint path, and both the server and the form rejected it, so `POST /endpoints` answered 400 and every following step failed. The leading-slash rule was removed from `backend/src/validation.js` and `EndpointForm.jsx`; any non-empty path of at most 120 characters is accepted. The Stage 9 commit message was `Etapa 9` instead of `Stage 9: ...`; history is not rewritten, and later commits use the required format.
+
 ### Stage 9 verification checklist
 
 | ID | Requirement | Where | How to check |
@@ -93,6 +95,41 @@ Run the frontend in a second terminal with `cd frontend; npm install; npm run de
 | S9-R5 | The frontend origin is permitted by CORS | `backend/src/app.js` | Open the frontend and check the browser console for CORS errors. |
 | S9-R6 | README and Stage 9 AI log are complete | `README.md`, `ai-log/etapa-09.md` | Review the Stage 9 section and journal. |
 | S9-R7 | Stage 9 is committed and pushed | GitHub commit permalink | **Manual:** commit and push after reviewing; add the resulting permalink here. |
+
+## Stage 10: MariaDB and full CRUD
+
+MariaDB runs in Docker. Data lives in three tables, `users`, `categorii`, and `endpoints`, with primary keys and foreign keys (`ON DELETE CASCADE` for the user, `ON DELETE SET NULL` for the category), an `ENUM` for the HTTP method, and a `BOOLEAN` for the documented state. The backend connects through a `mysql2` connection pool, checks the connection before it starts listening, and uses parameterized queries everywhere. A `LEFT JOIN` brings the category name with every endpoint, and `GET /categorii` feeds the category select in the form. Editing is done on the detail page, which reuses the same `EndpointForm` and also offers deletion. A missing category id (foreign key error) is turned into a 400 response.
+
+Categories group endpoints the way tags do in an OpenAPI file: `Utilizatori`, `Proiecte`, `Autentificare`. Until authentication arrives in Stage 11, every query is scoped to the demo user with id 1.
+
+```bash
+cp .env.example .env              # Docker: database name, user, and passwords
+docker compose up -d              # MariaDB on port 3306, schema.sql runs on first start
+cd backend
+cp .env.example .env              # same DB_USER, DB_PASSWORD, DB_NAME, DB_PORT as above
+npm install
+npm run dev
+```
+
+`docker compose down` stops the database and keeps the data; `docker compose down -v` deletes the volume, so `database/schema.sql` runs again and the sample data returns.
+
+The new `data-testid` attributes are `form-categorie_id` and `form-documented` on the form, and `detail-edit` and `detail-delete` on the detail page. `tw.json` now includes `categorie_id` in `sample` and `"categories": "categorii"`.
+
+### Stage 10 verification checklist
+
+The `Where` links below are local source references for the current working version. Replace them with GitHub permalinks after publishing the Stage 10 commit.
+
+| ID | Requirement | Where | How to check |
+| --- | --- | --- | --- |
+| S10-R1 | Three tables with primary and foreign keys | [database/schema.sql#L18-L45](./database/schema.sql#L18-L45) | Read, or `docker compose exec db mariadb -u nexora -p nexora -e "SHOW TABLES"` |
+| S10-R2 | Data survives server and container restart | [docker-compose.yml#L17-L19](./docker-compose.yml#L17-L19), [#L29-L30](./docker-compose.yml#L29-L30) (`db_data` volume) | Add an endpoint, restart `npm run dev`, then `docker compose down` and `up -d`, refresh |
+| S10-R3 | List shows the category name via JOIN | [backend/src/routes/endpoints.js#L11-L16](./backend/src/routes/endpoints.js#L11-L16) (`SELECT_ENDPOINT`), [EndpointCard.jsx](./frontend/src/components/EndpointCard.jsx) | Open the list |
+| S10-R4 | Add, edit, toggle, delete from the UI | [EndpointDetailPage.jsx](./frontend/src/pages/EndpointDetailPage.jsx), [EndpointForm.jsx](./frontend/src/components/EndpointForm.jsx), [EndpointsPage.jsx](./frontend/src/pages/EndpointsPage.jsx) | Try each, refresh after every change |
+| S10-R5 | No SQL built from client values | [backend/src/routes/endpoints.js](./backend/src/routes/endpoints.js) (all values use `?`; PATCH column names come from `validateEndpoint`) | Search for `${` in queries; POST a path containing `'); DROP TABLE endpoints; --` |
+| S10-R6 | `.env` not on GitHub, app user is not root | [.gitignore](./.gitignore), [.env.example](./.env.example), [backend/.env.example](./backend/.env.example) | Repository file list |
+| S10-R7 | `compose up` starts the DB, `down -v` resets it | [docker-compose.yml](./docker-compose.yml) | Run `docker compose down -v`, then `docker compose up -d` |
+| S10-R8 | README Stage 10 section + AI log | [README.md](./README.md), [ai-log/etapa-10.md](./ai-log/etapa-10.md) | Read |
+| S10-R9 | Commit "Stage 10" pushed | GitHub commit permalink | **Manual:** commit with a message starting with `Stage 10: `, push, and add the permalink here |
 
 ## Planned features
 
@@ -109,7 +146,7 @@ Run the frontend in a second terminal with `cd frontend; npm install; npm run de
 - JavaScript
 - React with Vite
 - Node.js + Express
-- PostgreSQL
+- MariaDB (Docker)
 - EJS templates
 
 ## Status
@@ -123,21 +160,29 @@ Run the frontend in a second terminal with `cd frontend; npm install; npm run de
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Project structure
 
 ```text
 Nexora/
-├── backend/             # Express API and server-side validation
+├── backend/             # Express API, server-side validation, MariaDB access
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── .env.example
 │   └── src/
 │       ├── app.js
+│       ├── db.js             # mysql2 connection pool
 │       ├── server.js
 │       ├── validation.js
 │       └── routes/
+│           ├── categorii.js
 │           └── endpoints.js
+├── database/
+│   └── schema.sql       # Tables, foreign keys, and sample data
+├── docker-compose.yml   # MariaDB container with a data volume
+├── .env.example         # Database settings for Docker Compose
 ├── frontend/            # Vite and React application
 │   ├── package.json
 │   ├── index.html
@@ -164,14 +209,20 @@ Nexora/
 │   ├── etapa-06.md      # AI-use journal for Stage 6
 │   ├── etapa-07.md      # AI-use journal for Stage 7
 │   ├── etapa-08.md      # AI-use journal for Stage 8
-│   └── etapa-09.md      # AI-use journal for Stage 9
+│   ├── etapa-09.md      # AI-use journal for Stage 9
+│   └── etapa-10.md      # AI-use journal for Stage 10
 └── README.md            # Project description and verification checklist
 ```
 
 ## How to run
 
+Docker Desktop must be running. From the repository root:
+
 ```bash
+cp .env.example .env
+docker compose up -d
 cd backend
+cp .env.example .env
 npm install
 npm run dev
 ```
@@ -184,7 +235,7 @@ npm install
 npm run dev
 ```
 
-Then open `http://localhost:5173`. Check the API at `http://localhost:3001/health`. The backend requires Node.js 22.12 or later. The production build can be checked with `npm run build` from `frontend/`. The dark theme follows the operating system's `prefers-color-scheme` setting until the header toggle is used.
+Then open `http://localhost:5173`. Check the API at `http://localhost:3001/health`. If the backend prints `Nu mă pot conecta la baza de date`, the container is not running or the two `.env` files do not match. The backend requires Node.js 22.12 or later. The production build can be checked with `npm run build` from `frontend/`. The dark theme follows the operating system's `prefers-color-scheme` setting until the header toggle is used.
 
 ## AI usage
 

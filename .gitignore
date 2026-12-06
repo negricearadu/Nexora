@@ -1,0 +1,4 @@
+# Dependențe, build și setări locale (parolele stau doar în .env)
+node_modules/
+dist/
+.env

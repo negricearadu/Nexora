@@ -2,5 +2,6 @@
   "resource": "endpoints",
   "title": "path",
   "done": "documented",
-  "sample": { "method": "POST", "description": "Endpoint adaugat din formular" }
+  "sample": { "method": "POST", "description": "Endpoint adaugat din formular", "categorie_id": 1 },
+  "categories": "categorii"
 }

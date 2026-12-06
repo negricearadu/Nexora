@@ -1,5 +1,6 @@
 import cors from "cors";
 import express from "express";
+import categoriiRouter from "./routes/categorii.js";
 import endpointsRouter from "./routes/endpoints.js";
 
 const app = express();
@@ -14,12 +15,19 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/endpoints", endpointsRouter);
+app.use("/categorii", categoriiRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: "Ruta nu există" });
 });
 
 app.use((error, req, res, next) => {
+  // Cheie străină invalidă, de exemplu categorie_id inexistent
+  if (error.code === "ER_NO_REFERENCED_ROW_2") {
+    res.status(400).json({ error: "Categoria nu există" });
+    return;
+  }
+
   console.error(error);
   if (res.headersSent) {
     next(error);

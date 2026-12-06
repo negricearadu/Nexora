@@ -37,6 +37,15 @@
 .badge { background: var(--soft); color: var(--ink); font-family: "JetBrains Mono", monospace; }
 .state { color: var(--purple); background: var(--green-bg); }
 
+/* Etapa 10: eticheta categoriei, adusă prin JOIN, lângă badge-ul metodei */
+.categorie {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .7rem;
+}
+
 @media (max-width: 700px) {
   .card { display: grid; }
   .meta { justify-content: flex-start; }

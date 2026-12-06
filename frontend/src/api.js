@@ -46,3 +46,7 @@ export function updateEndpoint(id, changes) {
 export function deleteEndpoint(id) {
   return request(`/endpoints/${id}`, { method: "DELETE" });
 }
+
+export function fetchCategorii() {
+  return request("/categorii");
+}

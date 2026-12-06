@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import EndpointForm from "../components/EndpointForm.jsx";
 import EndpointList from "../components/EndpointList.jsx";
-import { createEndpoint, deleteEndpoint, fetchEndpoints, updateEndpoint } from "../api.js";
+import { createEndpoint, deleteEndpoint, fetchCategorii, fetchEndpoints, updateEndpoint } from "../api.js";
 import styles from "./EndpointsPage.module.css";
 
 export default function EndpointsPage() {
   const [endpoints, setEndpoints] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
@@ -14,8 +15,15 @@ export default function EndpointsPage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchEndpoints();
-        if (!ignore) setEndpoints(data);
+        // cele două cereri pleacă în paralel
+        const [dateEndpoints, dateCategorii] = await Promise.all([
+          fetchEndpoints(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setEndpoints(dateEndpoints);
+          setCategorii(dateCategorii);
+        }
       } catch (requestError) {
         if (!ignore) setError(requestError.message);
       } finally {
@@ -28,7 +36,7 @@ export default function EndpointsPage() {
 
   async function handleAdd(endpoint) {
     const saved = await createEndpoint(endpoint);
-    setEndpoints((previous) => [...previous, saved]);
+    setEndpoints((previous) => [saved, ...previous]); // cele mai noi primele, ca la server
   }
 
   async function handleToggle(id) {
@@ -61,7 +69,7 @@ export default function EndpointsPage() {
         <h1>API endpoints</h1>
         <p>Transformă specificațiile OpenAPI în documentație clară și ușor de folosit.</p>
       </section>
-      <EndpointForm onAdd={handleAdd} />
+      <EndpointForm categorii={categorii} onSubmit={handleAdd} />
       <section className="panel" aria-labelledby="list-title">
         <div className={styles.heading}>
           <div>
