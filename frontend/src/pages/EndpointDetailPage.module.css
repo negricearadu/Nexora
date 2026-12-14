@@ -1,69 +1,239 @@
-.container {
-  max-width: 760px;
+.page {
   width: 100%;
-  margin: 0 auto;
-  padding: 64px 32px 80px;
+  max-width: 1180px;
+  padding: 28px 40px 64px;
 }
 
-.method {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 5px;
-  color: var(--purple);
-  background: var(--green-bg);
-  font: 700 .75rem "JetBrains Mono", monospace;
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.breadcrumb a {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.breadcrumb a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.breadcrumb [aria-current="page"] {
+  color: var(--muted);
+}
+
+/* Antet: metoda, calea și acțiunile */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+  padding-bottom: 28px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.heading {
+  min-width: 0;
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.heading h1 {
+  margin: 0 0 10px;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+.lead {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.actionError {
+  margin-bottom: 20px;
+}
+
+/* Conținut: detalii în stânga, exemplul de cod în dreapta */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.details {
+  padding: 18px 20px 6px;
+}
+
+.details h2,
+.codeHead h2 {
+  margin: 0;
+  font-size: 15px;
 }
 
 .fields {
-  display: grid;
-  gap: 14px;
-  margin-top: 30px;
+  margin: 12px 0 0;
 }
 
 .fields div {
-  padding-top: 14px;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 11px 0;
   border-top: 1px solid var(--line);
 }
 
 .fields dt {
   color: var(--muted);
-  font-size: .75rem;
-  font-weight: 700;
-  text-transform: uppercase;
 }
 
 .fields dd {
-  margin: 4px 0 0;
-}
-
-@media (max-width: 600px) {
-  .container { padding: 40px 20px 60px; }
-}
-
-.done {
-  text-decoration: line-through;
-}
-
-/* Etapa 10: butoanele de sub detalii și butonul de anulare */
-.actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 24px;
-}
-
-.cancel {
-  margin-top: 10px;
-  width: 100%;
-  padding: 9px 13px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: transparent;
+  margin: 0;
   color: var(--ink);
-  font: inherit;
-  font-size: .8rem;
-  cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
-.cancel:hover {
-  background: var(--soft);
+.fields code {
+  font-size: 13px;
+}
+
+.code {
+  /* Parametrii din cale păstrează accentul, mai deschis pe fundal închis */
+  --param-color: #ff8fa6;
+  overflow: hidden;
+  border: 1px solid var(--code-line);
+  border-radius: var(--radius-lg);
+  color: var(--code-text);
+  background: var(--code-bg);
+}
+
+.codeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--code-line);
+}
+
+.codeHead h2 {
+  color: #f1f4f8;
+  font-size: 13.5px;
+}
+
+.codeHead span {
+  color: var(--code-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.code pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 18px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.tokenMuted {
+  color: var(--code-muted);
+}
+
+.tokenUrl {
+  color: #f1f4f8;
+}
+
+.tokenString {
+  color: #9fd8b5;
+}
+
+.codeNote {
+  margin: 0;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--code-line);
+  color: var(--code-muted);
+  font-size: 12.5px;
+}
+
+/* Editare */
+.editPanel {
+  max-width: 760px;
+  padding: 24px;
+}
+
+.editHead {
+  margin-bottom: 20px;
+}
+
+.editHead h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.editHead p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Endpoint inexistent */
+.missing {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 560px;
+  padding: 24px;
+}
+
+.missing h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 24px 24px 56px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 20px 16px 48px;
+  }
+
+  .header {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .fields div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }

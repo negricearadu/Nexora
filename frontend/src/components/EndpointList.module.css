@@ -1,7 +1,39 @@
-.list {
+/* Coloanele sunt comune pentru capul de tabel și pentru fiecare rând (EndpointCard) */
+.table {
+  --endpoint-columns: 44px 76px minmax(0, 1fr) 150px 132px 76px;
+}
+
+.head {
   display: grid;
-  gap: 12px;
+  grid-template-columns: var(--endpoint-columns);
+  align-items: center;
+  height: 36px;
+  padding: 0 16px 0 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--surface-sunken);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.list {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.emptyTitle {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.emptyText {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .head {
+    display: none;
+  }
 }

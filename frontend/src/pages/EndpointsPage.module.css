@@ -1,42 +1,260 @@
-.container {
+.page {
   display: grid;
-  gap: 24px;
-  max-width: 980px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
   width: 100%;
-  margin: 0 auto;
-  padding: 64px 32px 80px;
+  max-width: 1180px;
+  padding: 36px 40px 64px;
 }
 
-.intro h1 {
-  margin-bottom: 10px;
-  font-size: clamp(2.2rem, 5vw, 3.8rem);
-  letter-spacing: -.06em;
-}
-
-.intro > p:last-child {
-  max-width: 620px;
-  color: var(--muted);
-}
-
-.heading {
+/* Antetul paginii: titlu în stânga, acoperirea documentației în dreapta */
+.header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 20px;
+  gap: 32px;
+  padding-bottom: 8px;
 }
 
-.heading h2 {
+.titleBlock h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.titleBlock p {
+  max-width: 60ch;
   margin: 0;
-  font-size: 1.45rem;
-}
-
-.heading > span {
   color: var(--muted);
-  font-size: .78rem;
 }
 
-@media (max-width: 600px) {
-  .container { padding: 40px 20px 60px; }
-  .heading { align-items: flex-start; flex-direction: column; }
+.coverage {
+  flex: 0 0 280px;
+}
+
+.coverageTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.coverageTop strong {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.bar {
+  overflow: hidden;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+  transition: width 0.4s ease;
+}
+
+.coverage p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Panoul de adăugare */
+.addPanel {
+  padding: 18px 20px 20px;
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.panelHead h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.panelHead p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.panelHead code {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Bara de unelte a listei: filtre și căutare */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(14, 23, 38, 0.08), 0 0 0 1px var(--line);
+}
+
+.count {
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--line);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-align: center;
+}
+
+.tab[aria-pressed="true"] .count {
+  color: var(--action-ink);
+  background: var(--action);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 320px);
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.search:focus-within {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--focus), 0 0 0 4px var(--focus);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  background: transparent;
+  font-size: 13.5px;
+}
+
+.search input:focus-visible {
+  box-shadow: none;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.message {
+  margin: 16px;
+}
+
+.reset {
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 28px 24px 56px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .coverage {
+    flex-basis: auto;
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 24px 16px 48px;
+  }
+
+  .panelHead {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .search {
+    width: 100%;
+  }
 }

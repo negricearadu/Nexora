@@ -1,0 +1,131 @@
+.preview {
+  --param-color: #ff8fa6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  padding: 48px;
+  background: var(--code-bg);
+  color: var(--code-text);
+}
+
+.window {
+  overflow: hidden;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  border: 1px solid var(--code-line);
+  border-radius: var(--radius-lg);
+  background: #121b2a;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--code-line);
+}
+
+.crumbs {
+  color: var(--code-muted);
+  font-size: 12.5px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4cc68a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.body {
+  padding: 20px 20px 22px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f1f4f8;
+  font-size: 17px;
+}
+
+.title :global(.method-get) {
+  color: #4cc68a;
+  background: #11291f;
+}
+
+.description {
+  margin: 10px 0 20px;
+  color: var(--code-text);
+  font-size: 13.5px;
+}
+
+.body h3 {
+  margin: 0 0 8px;
+  color: #f1f4f8;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.param {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  margin-bottom: 18px;
+  border-top: 1px solid var(--code-line);
+  border-bottom: 1px solid var(--code-line);
+  color: var(--code-muted);
+  font-size: 12.5px;
+}
+
+.param code {
+  color: #f1f4f8;
+  font-size: 12.5px;
+}
+
+.required {
+  margin-left: auto;
+  color: #f0b45c;
+}
+
+.ok {
+  margin-left: 4px;
+  color: #4cc68a;
+  font-family: var(--font-mono);
+}
+
+.body pre {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.key { color: #9db8ff; }
+.str { color: #9fd8b5; }
+.num { color: #f0b45c; }
+
+.caption {
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--code-muted);
+  font-size: 13px;
+  text-align: center;
+}

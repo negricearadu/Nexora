@@ -1,6 +1,40 @@
-.container {
-  max-width: 760px;
+.page {
+  display: grid;
+  place-items: center;
   width: 100%;
-  margin: 0 auto;
-  padding: 64px 32px 80px;
+  min-height: 60vh;
+  padding: 64px 24px;
+}
+
+.box {
+  max-width: 480px;
+  text-align: center;
+}
+
+.code {
+  margin: 0 0 8px;
+  color: var(--brand);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.box h1 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  letter-spacing: -0.025em;
+}
+
+.text {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.text code {
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--line);
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }

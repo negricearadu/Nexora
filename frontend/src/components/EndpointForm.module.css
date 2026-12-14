@@ -1,71 +1,189 @@
 .form {
   display: grid;
   gap: 14px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
 }
 
 .fields {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) 120px 160px minmax(0, 1.3fr);
   gap: 12px;
 }
 
-.fields label {
+.field {
   display: grid;
-  gap: 5px;
-  color: var(--muted);
-  font-size: .78rem;
-  font-weight: 600;
-}
-
-.fields input,
-.fields select {
+  gap: 6px;
   min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--surface);
+}
+
+.label {
   color: var(--ink);
-  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
-.fields input[aria-invalid="true"] {
-  border-color: var(--error-border);
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  outline: none;
+  color: var(--ink);
+  background-color: var(--surface);
+  font-size: 13.5px;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
-/* Etapa 10: rândul cu bifa „Documentat”, pe o singură linie */
-.fields .checkbox {
-  grid-column: 1 / -1;
+.field select {
+  padding-right: 30px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238c96a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-position: right 8px center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.field input:hover,
+.field select:hover {
+  border-color: var(--muted);
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--focus), 0 0 0 4px var(--focus);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field input[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 1px var(--danger), 0 0 0 4px var(--danger-soft);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+/* Bifa „Documentat” (doar la editare) */
+.checkbox {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  cursor: pointer;
+}
+
+.checkbox input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+
+.checkbox > span {
+  display: grid;
+  gap: 2px;
+}
+
+.checkboxTitle {
   color: var(--ink);
-  font-size: .85rem;
+  font-weight: 500;
 }
 
-.fields .checkbox input {
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  accent-color: var(--purple);
+.hint {
+  color: var(--muted);
+  font-size: 12.5px;
 }
 
-.form button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-@media (max-width: 900px) {
-  .fields {
-    grid-template-columns: minmax(0, 1fr) 120px;
+/* Pe un rând: lista de endpoint-uri */
+.inline {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "fields actions"
+    "error error";
+  align-items: end;
+  column-gap: 12px;
+}
+
+.inline .fields {
+  grid-area: fields;
+  grid-template-columns: minmax(0, 1.3fr) 112px 160px minmax(0, 1.6fr);
+}
+
+.inline .actions {
+  grid-area: actions;
+}
+
+.inline > p {
+  grid-area: error;
+}
+
+/* Unul sub altul: editarea pe pagina de detaliu */
+.stacked .fields {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.stacked .field:first-child,
+.stacked .description,
+.stacked .checkbox {
+  grid-column: 1 / -1;
+}
+
+.stacked .actions {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 1080px) {
+  .inline {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "fields"
+      "error"
+      "actions";
+  }
+
+  .inline .fields {
+    grid-template-columns: minmax(0, 1fr) 120px 170px;
+  }
+
+  .inline .description {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 700px) {
-  .fields {
-    grid-template-columns: 1fr;
+@media (max-width: 640px) {
+  .inline .fields,
+  .stacked .fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .inline .field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .actions button {
+    flex: 1;
   }
 }

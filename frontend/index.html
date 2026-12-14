@@ -3,8 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Nexora API documentation workspace." />
-    <title>Nexora - API projects</title>
+    <meta name="description" content="Nexora ține evidența endpoint-urilor unui API și a stării documentației lor." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+    />
+    <title>Nexora – documentație API</title>
+    <!-- Tema aleasă anterior se aplică înainte de randare, ca pagina să nu clipească -->
+    <script>
+      try {
+        const tema = localStorage.getItem("nexora_theme");
+        if (tema) document.documentElement.dataset.theme = tema;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

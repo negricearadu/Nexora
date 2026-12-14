@@ -1,35 +1,263 @@
+/* Nexora: variabile și clase comune. Stilurile fiecărei componente stau în fișierul ei .module.css. */
+
 :root {
-  --ink: #161a1d;
-  --muted: #665f60;
-  --line: #ded7d7;
+  color-scheme: light;
+
+  /* Suprafețe și text */
+  --canvas: #f5f7fa;
   --surface: #ffffff;
-  --soft: #f5f3f4;
-  --purple: #ba181b;
-  --purple-dark: #660708;
-  --green-bg: #f7dddd;
-  --error-bg: #fbe2e2;
-  --error-border: #e5383b;
+  --surface-sunken: #f8fafc;
+  --ink: #0e1726;
+  --text: #353f52;
+  --muted: #6b7489;
+  --line: #e2e7ee;
+  --line-strong: #cdd4de;
+
+  /* Accentul Nexora: logo, parametrii din căi, navigarea activă */
+  --brand: #b0173a;
+  --brand-soft: #fbeef1;
+
+  /* Acțiunea principală este închisă la culoare, ca într-un dashboard */
+  --action: #0e1726;
+  --action-hover: #27324a;
+  --action-ink: #ffffff;
+
+  --focus: rgba(56, 109, 224, 0.4);
+  --success: #0b7a43;
+  --success-soft: #e7f6ee;
+  --pending: #8a5a00;
+  --pending-soft: #fdf3dd;
+  --danger: #c4290f;
+  --danger-soft: #fdece8;
+  --danger-line: #f3c3b8;
+
+  /* Metodele HTTP, după convenția din documentațiile API */
+  --get: #0b7a43;
+  --get-bg: #e7f6ee;
+  --post: #1b5bd0;
+  --post-bg: #e8f0fe;
+  --put: #9a5600;
+  --put-bg: #fdf1e1;
+  --delete: #c4290f;
+  --delete-bg: #fdece8;
+
+  /* Panoul de cod rămâne închis în ambele teme */
+  --code-bg: #0f1724;
+  --code-line: #223047;
+  --code-text: #d7deea;
+  --code-muted: #7d8aa3;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --font-sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+
+  --shadow-button: 0 1px 1px rgba(14, 23, 38, 0.06), 0 0 0 1px var(--line-strong);
+  --shadow-raised: 0 1px 2px rgba(14, 23, 38, 0.05), 0 8px 24px rgba(14, 23, 38, 0.06);
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; color: var(--ink); background: var(--surface); font-family: Inter, Arial, sans-serif; line-height: 1.6; }
-a { color: inherit; text-decoration: none; }
-button, input, select { font: inherit; }
-h1, h2, h3, p { margin-top: 0; }
-.eyebrow { margin: 0 0 10px; color: var(--purple); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.panel { padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.btn { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 7px; padding: 9px 13px; cursor: pointer; font-size: .8rem; font-weight: 700; }
-.btn:disabled { cursor: wait; opacity: .65; }
-.btn-primary { color: white; background: var(--purple); }
-.btn-primary:hover { background: var(--purple-dark); }
-.btn-danger { color: var(--purple-dark); background: var(--green-bg); }
-.btn-danger:hover { background: var(--error-bg); }
-.info { color: var(--muted); }
-.error { padding: 10px 12px; border: 1px solid var(--error-border); border-radius: 8px; color: var(--purple-dark); background: var(--error-bg); }
-.back-link { display: inline-block; margin-bottom: 18px; color: var(--purple); font-size: .85rem; font-weight: 700; }
+/* Tema întunecată: urmează sistemul până când utilizatorul alege din buton */
 @media (prefers-color-scheme: dark) {
-  :root { --ink: #f5f3f4; --muted: #b1a7a6; --line: #3a3334; --surface: #161a1d; --soft: #242021; --error-bg: #3b1d2e; --error-border: #ba181b; }
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --canvas: #0c1119;
+    --surface: #131a25;
+    --surface-sunken: #0f151f;
+    --ink: #f1f4f8;
+    --text: #c5ccd8;
+    --muted: #8c96a8;
+    --line: #232c3a;
+    --line-strong: #323d4f;
+    --brand: #f0627f;
+    --brand-soft: #3a1520;
+    --action: #f1f4f8;
+    --action-hover: #d5dbe5;
+    --action-ink: #0e1726;
+    --focus: rgba(110, 152, 245, 0.5);
+    --success: #4cc68a;
+    --success-soft: #11291f;
+    --pending: #e5b45a;
+    --pending-soft: #2e2410;
+    --danger: #ff8a73;
+    --danger-soft: #34160f;
+    --danger-line: #5c2a1f;
+    --get: #4cc68a;
+    --get-bg: #11291f;
+    --post: #79a6ff;
+    --post-bg: #14223f;
+    --put: #f0b45c;
+    --put-bg: #2e2410;
+    --delete: #ff8a73;
+    --delete-bg: #34160f;
+    --code-bg: #0a0f17;
+    --code-line: #1e2939;
+    --shadow-button: 0 0 0 1px var(--line-strong);
+    --shadow-raised: 0 0 0 1px var(--line), 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
 }
-[data-theme="light"] { --ink: #161a1d; --muted: #665f60; --line: #ded7d7; --surface: #ffffff; --soft: #f5f3f4; --error-bg: #fbe2e2; --error-border: #e5383b; }
-[data-theme="dark"] { --ink: #f5f3f4; --muted: #b1a7a6; --line: #3a3334; --surface: #161a1d; --soft: #242021; --error-bg: #3b1d2e; --error-border: #ba181b; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0c1119;
+  --surface: #131a25;
+  --surface-sunken: #0f151f;
+  --ink: #f1f4f8;
+  --text: #c5ccd8;
+  --muted: #8c96a8;
+  --line: #232c3a;
+  --line-strong: #323d4f;
+  --brand: #f0627f;
+  --brand-soft: #3a1520;
+  --action: #f1f4f8;
+  --action-hover: #d5dbe5;
+  --action-ink: #0e1726;
+  --focus: rgba(110, 152, 245, 0.5);
+  --success: #4cc68a;
+  --success-soft: #11291f;
+  --pending: #e5b45a;
+  --pending-soft: #2e2410;
+  --danger: #ff8a73;
+  --danger-soft: #34160f;
+  --danger-line: #5c2a1f;
+  --get: #4cc68a;
+  --get-bg: #11291f;
+  --post: #79a6ff;
+  --post-bg: #14223f;
+  --put: #f0b45c;
+  --put-bg: #2e2410;
+  --delete: #ff8a73;
+  --delete-bg: #34160f;
+  --code-bg: #0a0f17;
+  --code-line: #1e2939;
+  --shadow-button: 0 0 0 1px var(--line-strong);
+  --shadow-raised: 0 0 0 1px var(--line), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+/* Bază */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--canvas);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { color: var(--ink); font-weight: 600; letter-spacing: -0.015em; }
+code, kbd, pre { font-family: var(--font-mono); }
+
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); }
+
+::selection { background: var(--brand-soft); color: var(--ink); }
+
+/* Butoane */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-button);
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+}
+.btn:hover { background: var(--surface-sunken); }
+.btn:focus-visible { box-shadow: var(--shadow-button), 0 0 0 4px var(--focus); }
+.btn:disabled { cursor: progress; opacity: 0.6; }
+.btn svg { flex: 0 0 auto; }
+
+.btn-primary { color: var(--action-ink); background: var(--action); box-shadow: 0 1px 1px rgba(14, 23, 38, 0.12); }
+.btn-primary:hover { background: var(--action-hover); }
+.btn-primary:focus-visible { box-shadow: 0 0 0 4px var(--focus); }
+
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { background: var(--danger-soft); box-shadow: 0 0 0 1px var(--danger-line); }
+
+/* Panou: suprafața de bază pentru conținut */
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/* Etichetele metodelor HTTP */
+.method {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.method-get { color: var(--get); background: var(--get-bg); }
+.method-post { color: var(--post); background: var(--post-bg); }
+.method-put { color: var(--put); background: var(--put-bg); }
+.method-delete { color: var(--delete); background: var(--delete-bg); }
+
+/* Starea documentației */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status-done { color: var(--success); background: var(--success-soft); }
+.status-pending { color: var(--pending); background: var(--pending-soft); }
+
+/* Mesaje */
+.info { margin: 0; padding: 32px 20px; color: var(--muted); text-align: center; }
+.empty { margin: 0; padding: 48px 20px; color: var(--muted); text-align: center; }
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: var(--danger-soft);
+  font-size: 13px;
+}
+.error code { font-size: 12px; }
+
+/* Text vizibil doar pentru cititoarele de ecran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

@@ -13,13 +13,16 @@ function validate(path) {
 }
 
 // Folosit și la adăugare (pagina cu lista), și la editare (pagina de detaliu).
+// variant="inline" așază câmpurile pe un rând; "stacked" le pune unul sub altul.
 export default function EndpointForm({
   categorii = [],
   initial = EMPTY,
   onSubmit,
+  onCancel,
   submitLabel = "Adaugă endpoint",
   resetAfterSave = true,
   showStatus = false,
+  variant = "inline",
 }) {
   const [form, setForm] = useState({
     path: initial.path,
@@ -75,32 +78,37 @@ export default function EndpointForm({
     }
   }
 
+  const formClassName = `${styles.form} ${variant === "stacked" ? styles.stacked : styles.inline}`;
+
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate data-testid="form">
+    <form className={formClassName} onSubmit={handleSubmit} noValidate data-testid="form">
       <div className={styles.fields}>
-        <label>
-          Cale endpoint
+        <label className={styles.field}>
+          <span className={styles.label}>Cale</span>
           <input
+            className={styles.mono}
             name="path"
             value={form.path}
             onChange={handleChange}
             placeholder="/users/{id}"
             maxLength={PATH_MAX}
+            autoComplete="off"
+            spellCheck={false}
             aria-invalid={invalid}
             aria-describedby={error ? "endpoint-form-error" : undefined}
             data-testid="form-title"
           />
         </label>
-        <label>
-          Metodă
+        <label className={styles.field}>
+          <span className={styles.label}>Metodă</span>
           <select name="method" value={form.method} onChange={handleChange} data-testid="form-method">
             {METHODS.map((method) => (
               <option key={method.value} value={method.value}>{method.label}</option>
             ))}
           </select>
         </label>
-        <label>
-          Categorie
+        <label className={styles.field}>
+          <span className={styles.label}>Categorie</span>
           <select
             name="categorie_id"
             value={form.categorie_id ?? ""}
@@ -113,13 +121,13 @@ export default function EndpointForm({
             ))}
           </select>
         </label>
-        <label className={styles.description}>
-          Descriere
+        <label className={`${styles.field} ${styles.description}`}>
+          <span className={styles.label}>Descriere</span>
           <input
             name="description"
             value={form.description}
             onChange={handleChange}
-            placeholder="Descrierea endpoint-ului"
+            placeholder="Ce face endpoint-ul, pe scurt"
             maxLength={DESCRIPTION_MAX}
             data-testid="form-description"
           />
@@ -132,14 +140,24 @@ export default function EndpointForm({
               onChange={(event) => setForm((previous) => ({ ...previous, documented: event.target.checked }))}
               data-testid="form-documented"
             />
-            Documentat
+            <span>
+              <span className={styles.checkboxTitle}>Documentat</span>
+              <span className={styles.hint}>Bifează când documentația endpoint-ului este completă.</span>
+            </span>
           </label>
         )}
       </div>
       {error && <p className="error" id="endpoint-form-error" role="alert" data-testid="form-error">{error}</p>}
-      <button className="btn btn-primary" type="submit" disabled={submitting} data-testid="form-submit">
-        {submitting ? "Se salvează..." : submitLabel}
-      </button>
+      <div className={styles.actions}>
+        {onCancel && (
+          <button className="btn" type="button" onClick={onCancel} disabled={submitting}>
+            Renunță
+          </button>
+        )}
+        <button className="btn btn-primary" type="submit" disabled={submitting} data-testid="form-submit">
+          {submitting ? "Se salvează..." : submitLabel}
+        </button>
+      </div>
     </form>
   );
 }

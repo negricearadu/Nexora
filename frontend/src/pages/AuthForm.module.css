@@ -1,10 +1,192 @@
-.container { width: min(100% - 40px, 1180px); margin: 0 auto; padding: 48px 0; }
-.wrap { max-width: 440px; margin: 0 auto; }
-.wrap h1 { margin-bottom: 20px; font-size: 1.4rem; }
-.form { display: flex; flex-direction: column; gap: 14px; }
-.form label { display: flex; flex-direction: column; gap: 5px; font-size: .88rem; font-weight: 650; }
-.form input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
-.form button { width: 100%; }
-.alt { margin: 18px 0 0; color: var(--muted); font-size: .9rem; }
-.alt a { color: var(--purple); text-decoration: underline; }
-.demo { margin: 10px 0 0; color: var(--muted); font-size: .8rem; }
+/* Comun pentru autentificare și cont nou: formular în stânga, previzualizare în dreapta */
+.page {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px 40px;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  overflow: hidden;
+  min-height: 600px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.formSide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 48px 32px;
+}
+
+.formSide h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.sub {
+  margin: 0 0 28px;
+  color: var(--muted);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.form input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  outline: none;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 400;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.form input:hover {
+  border-color: var(--muted);
+}
+
+.form input:focus-visible {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--focus), 0 0 0 4px var(--focus);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.form button[type="submit"] {
+  width: 100%;
+  height: 38px;
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.alt {
+  margin: 20px 0 0;
+  color: var(--muted);
+}
+
+.alt a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.alt a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Conturile demo pot fi completate cu un clic */
+.demo {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.demo h2 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.demo > p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.demo code {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.demoAccounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.demoAccount {
+  display: grid;
+  gap: 1px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--surface-sunken);
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.demoAccount span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demoAccount:hover {
+  border-color: var(--line-strong);
+  background: var(--canvas);
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .shell > aside {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 8px 12px 24px;
+  }
+
+  .formSide {
+    padding: 32px 20px;
+  }
+
+  .demoAccounts {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,52 +1,162 @@
 .card {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-}
-
-.done { opacity: .7; }
-.done h3 { text-decoration: line-through; }
-.main, .meta, .toggle { display: flex; align-items: center; }
-.main { min-width: 0; gap: 14px; }
-.meta { flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
-
-.method {
   display: grid;
-  flex: 0 0 48px;
+  grid-template-columns: var(--endpoint-columns);
+  align-items: center;
+  min-height: 60px;
+  padding: 10px 16px 10px 4px;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.12s ease;
+}
+
+.card:last-child {
+  border-bottom: 0;
+}
+
+.card:hover {
+  background: var(--surface-sunken);
+}
+
+.check {
+  display: grid;
   place-items: center;
-  height: 28px;
-  border-radius: 5px;
-  color: white;
-  font: 600 .68rem "JetBrains Mono", monospace;
 }
 
-.get { background: #198754; }
-.post { background: #0d6efd; }
-.put { background: #b7791f; }
-.delete { background: #b42318; }
-.toggle { min-width: 0; gap: 10px; }
-.toggle input { flex: 0 0 auto; }
-.toggle h3 { overflow-wrap: anywhere; margin: 0 0 3px; font: 600 .95rem "JetBrains Mono", monospace; }
-.toggle h3 a:hover { color: var(--purple); }
-.toggle p { margin: 0; color: var(--muted); font-size: .82rem; }
-.badge, .state { padding: 4px 8px; border-radius: 5px; font-size: .7rem; font-weight: 700; }
-.badge { background: var(--soft); color: var(--ink); font-family: "JetBrains Mono", monospace; }
-.state { color: var(--purple); background: var(--green-bg); }
+/* Bifa rămâne un checkbox nativ, doar desenat altfel */
+.check input {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
 
-/* Etapa 10: eticheta categoriei, adusă prin JOIN, lângă badge-ul metodei */
-.categorie {
-  padding: 3px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+.check input:hover {
+  border-color: var(--muted);
+}
+
+.check input:checked {
+  border-color: var(--success);
+  background: var(--success);
+}
+
+.check input:checked::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+  border-bottom: 1.75px solid var(--surface);
+  border-left: 1.75px solid var(--surface);
+  transform: rotate(-45deg);
+}
+
+.methodCell {
+  display: flex;
+}
+
+.main {
+  min-width: 0;
+  padding-right: 16px;
+}
+
+.main h3 {
+  margin: 0 0 1px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.main h3 a {
+  border-radius: 2px;
+}
+
+.main h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.main p {
+  overflow: hidden;
+  margin: 0;
   color: var(--muted);
-  font-size: .7rem;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-@media (max-width: 700px) {
-  .card { display: grid; }
-  .meta { justify-content: flex-start; }
+.categorie {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.none {
+  color: var(--muted);
+}
+
+.stateCell {
+  display: flex;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.delete {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.delete:hover {
+  border-color: var(--danger-line);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* Endpoint documentat: calea se estompează și este tăiată discret */
+.done .main h3 {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+}
+
+@media (max-width: 760px) {
+  .card {
+    grid-template-columns: 32px auto minmax(0, 1fr);
+    grid-template-areas:
+      "check method state"
+      ". main main"
+      ". categorie actions";
+    gap: 6px 10px;
+    padding: 14px 16px 14px 8px;
+  }
+
+  .check { grid-area: check; }
+  .methodCell { grid-area: method; }
+  .stateCell { grid-area: state; justify-content: flex-end; }
+  .main { grid-area: main; padding-right: 0; }
+  .categorie { grid-area: categorie; align-self: center; }
+  .actions { grid-area: actions; }
+
+  .main p {
+    white-space: normal;
+  }
 }

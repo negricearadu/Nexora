@@ -183,6 +183,31 @@ These are local source links until the implementation is published; replace them
 | S12-R7 | README Stage 12 section and AI log are complete | [README.md](./README.md), [ai-log/etapa-12.md](./ai-log/etapa-12.md) | Read |
 | S12-R8 | Stage 12 commit is published | GitHub commit permalink | **Manual:** commit with a message starting with `Stage 12: `, push, and add the permalink |
 
+## Stage 13: final version and interface design
+
+The final version keeps the same features, routes, API, and `data-testid` markers, and redesigns the React interface as an enterprise SaaS dashboard. The layout follows the Stripe Dashboard: a fixed sidebar with navigation and the signed-in account, page headers with a short description, and dense tables with fine borders. No dependencies were added. The fonts are Geist and Geist Mono (Vercel, SIL Open Font License), loaded from Google Fonts in `index.html`; Stripe's own Söhne typeface requires a paid license.
+
+- **Endpoints page:** a documentation-coverage indicator (documented endpoints out of the total), the add form on one row, status filters with counters, a client-side search by path, description, or category, and a table where each row shows the method, path, category, status, and delete action.
+- **Endpoint paths** are shown as in API references: in a monospace font, with path parameters such as `{id}` highlighted (`EndpointPath`). The text of `item-title` and `detail-title` is still exactly the endpoint path.
+- **Detail page:** a breadcrumb, a header with the method, status, and actions, a details table, and an example `curl` request. Editing reuses `EndpointForm` in a stacked layout with save and cancel buttons.
+- **Sign-in and registration:** the form beside an example of endpoint documentation. On the sign-in page, a demo account can be selected to fill in the form.
+- **About page:** how Nexora works, the three-tier architecture (React, Express, MariaDB), and the planned features.
+- **Themes:** light and dark modes share one set of CSS variables in `src/index.css`. The theme choice is saved in `localStorage` and applied before the first render.
+
+Shared tokens and classes (colors, buttons, method labels, status badges, messages) are in `src/index.css`; every component keeps its own CSS Module. `public/favicon.svg` is the new application icon.
+
+### Stage 13 verification checklist
+
+| ID | Requirement | Where | How to check |
+| --- | --- | --- | --- |
+| S13-R1 | The build passes with no new dependencies | [frontend/package.json](./frontend/package.json) | Run `npm run build` in `frontend/` |
+| S13-R2 | All `data-testid` markers from Stages 7, 8, 10, and 11 are still present | [EndpointCard.jsx](./frontend/src/components/EndpointCard.jsx), [EndpointForm.jsx](./frontend/src/components/EndpointForm.jsx), [EndpointList.jsx](./frontend/src/components/EndpointList.jsx), [EndpointDetailPage.jsx](./frontend/src/pages/EndpointDetailPage.jsx), [Layout.jsx](./frontend/src/components/Layout.jsx), [LoginPage.jsx](./frontend/src/pages/LoginPage.jsx) | `querySelectorAll('[data-testid]')` in the console |
+| S13-R3 | Add, toggle, delete, edit, filter, and search work from the interface | [EndpointsPage.jsx](./frontend/src/pages/EndpointsPage.jsx), [EndpointDetailPage.jsx](./frontend/src/pages/EndpointDetailPage.jsx) | Try each action, then refresh |
+| S13-R4 | The layout adapts to narrow screens | [Layout.module.css](./frontend/src/components/Layout.module.css), [EndpointCard.module.css](./frontend/src/components/EndpointCard.module.css) | Narrow the window below 900px and below 760px |
+| S13-R5 | Light and dark themes are readable, and the choice persists | [index.css](./frontend/src/index.css), [Layout.jsx](./frontend/src/components/Layout.jsx), [index.html](./frontend/index.html) | Switch the theme from the sidebar, then refresh |
+| S13-R6 | README Stage 13 section and AI log are complete | [README.md](./README.md), [ai-log/etapa-13.md](./ai-log/etapa-13.md) | Read |
+| S13-R7 | Stage 13 commit is published | GitHub commit permalink | **Manual:** commit with a message starting with `Stage 13: `, push, and add the permalink |
+
 ## Planned features
 
 - Upload OpenAPI files in YAML or JSON format
@@ -215,7 +240,8 @@ These are local source links until the implementation is published; replace them
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT (local changes; publication pending)
 - [x] Stage 12: Docker Compose (local changes; publication pending)
-- [ ] Stage 13: final presentation
+- [x] Stage 13: final version and interface design (local changes; publication pending)
+- [ ] Final presentation
 
 ## Project structure
 
@@ -248,15 +274,17 @@ Nexora/
 │   ├── nginx.conf        # Static files and React Router fallback
 │   ├── package.json
 │   ├── package-lock.json
-│   ├── index.html
+│   ├── index.html        # Fonts, favicon, and saved theme
+│   ├── public/
+│   │   └── favicon.svg
 │   └── src/
 │       ├── auth/                 # Authentication context and private routes
-│       ├── components/           # Reusable components and CSS Modules
-│       ├── pages/                # Routed list, detail, about, and 404 pages
+│       ├── components/           # Layout, table rows, form, path, icons, and CSS Modules
+│       ├── pages/                # Routed list, detail, auth, about, and 404 pages
 │       ├── api.js                # Centralized HTTP requests
 │       ├── constants.js          # Shared method options and labels
 │       ├── App.jsx               # Route map
-│       └── index.css              # Shared design tokens and utilities
+│       ├── index.css             # Shared design tokens and utilities
 │       └── main.jsx
 ├── mockup/              # Previous HTML/CSS/JavaScript stages
 │   ├── index.html
@@ -276,7 +304,8 @@ Nexora/
 │   ├── etapa-09.md      # AI-use journal for Stage 9
 │   ├── etapa-10.md      # AI-use journal for Stage 10
 │   ├── etapa-11.md      # AI-use journal for Stage 11
-│   └── etapa-12.md      # AI-use journal for Stage 12
+│   ├── etapa-12.md      # AI-use journal for Stage 12
+│   └── etapa-13.md      # AI-use journal for Stage 13
 └── README.md            # Project description and verification checklist
 ```
 
@@ -293,7 +322,7 @@ Open the app at `http://localhost:8080`; the API is at `http://localhost:3001`. 
 
 For local development with hot reload, run `npm run dev` in `backend/` and `frontend/` instead. This requires Node.js 22.12 or later and a MariaDB instance reachable at the `DB_HOST` and `DB_PORT` in `backend/.env`; the Compose database is intentionally not published to the host.
 
-The API health check is available at `http://localhost:3001/health`. The dark theme follows the operating system's `prefers-color-scheme` setting until the header toggle is used.
+The API health check is available at `http://localhost:3001/health`. The dark theme follows the operating system's `prefers-color-scheme` setting until the theme button is used (in the sidebar, or at the top of the sign-in pages); the choice is then saved in `localStorage`.
 
 ## AI usage
 

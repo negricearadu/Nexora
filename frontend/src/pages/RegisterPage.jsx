@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import AuthPreview from "../components/AuthPreview.jsx";
 import styles from "./AuthForm.module.css";
 
 const PAROLA_MIN = 8;
@@ -48,53 +49,60 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className={styles.container}>
-      <section className={`panel ${styles.wrap}`}>
-        <h1>Cont nou</h1>
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <label>
-            Nume
-            <input
-              type="text"
-              value={nume}
-              onChange={(event) => setNume(event.target.value)}
-              autoComplete="name"
-            />
-          </label>
-          <label>
-            Email
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
-            />
-          </label>
-          <label>
-            Parolă
-            <input
-              type="password"
-              value={parola}
-              onChange={(event) => setParola(event.target.value)}
-              autoComplete="new-password"
-            />
-          </label>
-          <label>
-            Confirmă parola
-            <input
-              type="password"
-              value={confirmare}
-              onChange={(event) => setConfirmare(event.target.value)}
-              autoComplete="new-password"
-            />
-          </label>
-          {eroare && <p className="error" role="alert">{eroare}</p>}
-          <button className="btn btn-primary" type="submit" disabled={trimite}>
-            {trimite ? "Se creează..." : "Creează cont"}
-          </button>
-        </form>
-        <p className={styles.alt}>Ai deja cont? <Link to="/login">Autentifică-te</Link></p>
-      </section>
+    <main className={styles.page}>
+      <div className={styles.shell}>
+        <section className={styles.formSide}>
+          <h1>Creează un cont</h1>
+          <p className={styles.sub}>Primești un spațiu de lucru propriu pentru endpoint-urile API-ului tău.</p>
+          <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            <label>
+              Nume
+              <input
+                type="text"
+                value={nume}
+                onChange={(event) => setNume(event.target.value)}
+                autoComplete="name"
+              />
+            </label>
+            <label>
+              Email
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                placeholder="nume@companie.ro"
+              />
+            </label>
+            <label>
+              Parolă
+              <input
+                type="password"
+                value={parola}
+                onChange={(event) => setParola(event.target.value)}
+                autoComplete="new-password"
+                aria-describedby="parola-hint"
+              />
+              <span className={styles.hint} id="parola-hint">Minimum {PAROLA_MIN} caractere.</span>
+            </label>
+            <label>
+              Confirmă parola
+              <input
+                type="password"
+                value={confirmare}
+                onChange={(event) => setConfirmare(event.target.value)}
+                autoComplete="new-password"
+              />
+            </label>
+            {eroare && <p className="error" role="alert">{eroare}</p>}
+            <button className="btn btn-primary" type="submit" disabled={trimite}>
+              {trimite ? "Se creează contul..." : "Creează contul"}
+            </button>
+          </form>
+          <p className={styles.alt}>Ai deja cont? <Link to="/login">Intră în cont</Link></p>
+        </section>
+        <AuthPreview />
+      </div>
     </main>
   );
 }

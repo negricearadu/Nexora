@@ -1,46 +1,49 @@
 import { Link } from "react-router-dom";
 import { METHOD_LABELS } from "../constants.js";
+import EndpointPath from "./EndpointPath.jsx";
 import styles from "./EndpointCard.module.css";
 
+// Un rând din tabelul de endpoint-uri
 export default function EndpointCard({ endpoint, onToggle, onDelete }) {
-  const methodClass = endpoint.method.toLowerCase();
+  const methodClass = `method method-${endpoint.method.toLowerCase()}`;
   const cardClassName = endpoint.documented ? `${styles.card} ${styles.done}` : styles.card;
 
   return (
     <li className={cardClassName} data-testid="item" data-id={endpoint.id}>
-      <div className={styles.main}>
-        <span className={`${styles.method} ${styles[methodClass]}`} aria-label={`Metoda ${METHOD_LABELS[endpoint.method]}`}>
+      <span className={styles.check}>
+        <input
+          type="checkbox"
+          checked={endpoint.documented}
+          onChange={() => onToggle(endpoint.id)}
+          aria-label={`Marchează ${endpoint.path} ca documentat`}
+          data-testid="item-toggle"
+        />
+      </span>
+      <span className={styles.methodCell}>
+        <span className={methodClass} aria-label={`Metoda ${METHOD_LABELS[endpoint.method]}`}>
           {METHOD_LABELS[endpoint.method]}
         </span>
-        <div className={styles.toggle}>
-          <input
-            type="checkbox"
-            checked={endpoint.documented}
-            onChange={() => onToggle(endpoint.id)}
-            aria-label={`Marchează ${endpoint.path} ca documentat`}
-            data-testid="item-toggle"
-          />
-          <div>
-            {/* Titlul este link spre pagina de detaliu: /endpoints/:id */}
-            <h3 data-testid="item-title">
-              <Link to={`/endpoints/${endpoint.id}`} data-testid="item-link">
-                {endpoint.path}
-              </Link>
-            </h3>
-            <p>{endpoint.description}</p>
-          </div>
-        </div>
+      </span>
+      <div className={styles.main}>
+        {/* Titlul este link spre pagina de detaliu: /endpoints/:id */}
+        <h3 data-testid="item-title">
+          <Link to={`/endpoints/${endpoint.id}`} data-testid="item-link">
+            <EndpointPath path={endpoint.path} />
+          </Link>
+        </h3>
+        <p>{endpoint.description || "Fără descriere"}</p>
       </div>
-      <div className={styles.meta}>
-        <span className={styles.badge}>{endpoint.method}</span>
-        {endpoint.categorie_nume && (
-          <span className={styles.categorie}>{endpoint.categorie_nume}</span>
-        )}
-        <span className={styles.state}>
+      <span className={styles.categorie}>
+        {endpoint.categorie_nume ?? <span className={styles.none}>Fără categorie</span>}
+      </span>
+      <span className={styles.stateCell}>
+        <span className={`status ${endpoint.documented ? "status-done" : "status-pending"}`}>
           {endpoint.documented ? "Documentat" : "Nedocumentat"}
         </span>
+      </span>
+      <span className={styles.actions}>
         <button
-          className="btn btn-danger"
+          className={styles.delete}
           type="button"
           onClick={() => onDelete(endpoint.id)}
           aria-label={`Șterge endpoint-ul ${endpoint.path}`}
@@ -48,7 +51,7 @@ export default function EndpointCard({ endpoint, onToggle, onDelete }) {
         >
           Șterge
         </button>
-      </div>
+      </span>
     </li>
   );
 }
