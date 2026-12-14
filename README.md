@@ -102,14 +102,7 @@ MariaDB runs in Docker. Data lives in three tables, `users`, `categorii`, and `e
 
 Categories group endpoints the way tags do in an OpenAPI file: `Utilizatori`, `Proiecte`, `Autentificare`. Until authentication arrives in Stage 11, every query is scoped to the demo user with id 1.
 
-```bash
-cp .env.example .env              # Docker: database name, user, and passwords
-docker compose up -d              # MariaDB on port 3306, schema.sql runs on first start
-cd backend
-cp .env.example .env              # same DB_USER, DB_PASSWORD, DB_NAME, DB_PORT as above
-npm install
-npm run dev
-```
+This section describes the database functionality introduced in Stage 10. The current Compose setup keeps MariaDB private to its network and starts the complete application; use the [Stage 12 instructions](#stage-12-docker-compose) to run it. For host-based development, provide a MariaDB instance reachable at the backend's configured `DB_HOST` and `DB_PORT`.
 
 `docker compose down` stops the database and keeps the data; `docker compose down -v` deletes the volume, so `database/schema.sql` runs again and the sample data returns.
 
@@ -161,6 +154,35 @@ The source links are local until this work is published. Add GitHub permalinks a
 | S11-R8 | README Stage 11 section and AI log are complete | [README.md](./README.md), [ai-log/etapa-11.md](./ai-log/etapa-11.md) | Read |
 | S11-R9 | Stage 11 commit is published | GitHub commit permalink | **Manual:** commit and push after reviewing; add the resulting permalink |
 
+## Stage 12: Docker Compose
+
+The whole Nexora app runs with one command: nginx serves the built React frontend, Node runs the API, and MariaDB keeps the data. The backend waits for a healthy database and retries its connection; the frontend's API URL is set at build time to the browser-visible host address.
+
+Copy the example environment file and start the full stack:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Replace the example passwords and JWT_SECRET in .env before using it beyond local testing.
+docker compose up --build
+```
+
+Open the app at `http://localhost:8080`; the API is available at `http://localhost:3001`. The database is reachable only inside the Compose network. Nginx serves the production frontend build and falls back to `index.html` for React Router routes such as `/endpoints/1`, so refreshing a detail page works. `docker compose down` preserves the database volume; `docker compose down -v` deletes it and reruns `database/schema.sql` on the next start. Both backend and frontend `package-lock.json` files are tracked for reproducible `npm ci` builds.
+
+### Stage 12 verification checklist
+
+These are local source links until the implementation is published; replace them with GitHub permalinks after committing.
+
+| ID | Requirement | Where | How to check |
+| --- | --- | --- | --- |
+| S12-R1 | A clean clone starts all three services with `docker compose up --build` | [docker-compose.yml](./docker-compose.yml), [backend/Dockerfile](./backend/Dockerfile), [frontend/Dockerfile](./frontend/Dockerfile) | Copy `.env.example` to `.env`, then build and start |
+| S12-R2 | App opens on port 8080 and login works | [docker-compose.yml](./docker-compose.yml) (`CORS_ORIGIN`, `VITE_API_URL`) | Open `localhost:8080`; sign in with a demo account |
+| S12-R3 | Refreshing an endpoint detail page is not a 404 | [frontend/nginx.conf](./frontend/nginx.conf) (`try_files`) | Refresh `/endpoints/1` |
+| S12-R4 | Data survives Compose down and up | [docker-compose.yml](./docker-compose.yml) (`db_data`) | Add an endpoint, run `docker compose down`, then `docker compose up -d` |
+| S12-R5 | `.env.example` is tracked, `.env` is not | [.env.example](./.env.example), [.gitignore](./.gitignore) | Inspect the repository file list |
+| S12-R6 | Both applications have a committed `package-lock.json` | [backend/package-lock.json](./backend/package-lock.json), [frontend/package-lock.json](./frontend/package-lock.json) | Inspect the repository file list |
+| S12-R7 | README Stage 12 section and AI log are complete | [README.md](./README.md), [ai-log/etapa-12.md](./ai-log/etapa-12.md) | Read |
+| S12-R8 | Stage 12 commit is published | GitHub commit permalink | **Manual:** commit with a message starting with `Stage 12: `, push, and add the permalink |
+
 ## Planned features
 
 - Upload OpenAPI files in YAML or JSON format
@@ -192,13 +214,16 @@ The source links are local until this work is published. Add GitHub permalinks a
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT (local changes; publication pending)
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose (local changes; publication pending)
+- [ ] Stage 13: final presentation
 
 ## Project structure
 
 ```text
 Nexora/
 ├── backend/             # Express API, server-side validation, MariaDB access
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── .env.example
@@ -215,10 +240,14 @@ Nexora/
 │           └── endpoints.js
 ├── database/
 │   └── schema.sql       # Tables, foreign keys, and sample data
-├── docker-compose.yml   # MariaDB container with a data volume
-├── .env.example         # Database settings for Docker Compose
+├── docker-compose.yml   # MariaDB, API, and production frontend
+├── .env.example         # Docker Compose settings and test credentials
 ├── frontend/            # Vite and React application
+│   ├── Dockerfile        # Multi-stage Vite build and nginx runtime
+│   ├── .dockerignore
+│   ├── nginx.conf        # Static files and React Router fallback
 │   ├── package.json
+│   ├── package-lock.json
 │   ├── index.html
 │   └── src/
 │       ├── auth/                 # Authentication context and private routes
@@ -245,32 +274,26 @@ Nexora/
 │   ├── etapa-07.md      # AI-use journal for Stage 7
 │   ├── etapa-08.md      # AI-use journal for Stage 8
 │   ├── etapa-09.md      # AI-use journal for Stage 9
-│   └── etapa-10.md      # AI-use journal for Stage 10
+│   ├── etapa-10.md      # AI-use journal for Stage 10
+│   ├── etapa-11.md      # AI-use journal for Stage 11
+│   └── etapa-12.md      # AI-use journal for Stage 12
 └── README.md            # Project description and verification checklist
 ```
 
 ## How to run
 
-Docker Desktop must be running. From the repository root:
+Docker Desktop must be running. From the repository root, copy the example settings and start the entire app:
 
-```bash
-cp .env.example .env
-docker compose up -d
-cd backend
-cp .env.example .env
-npm install
-npm run dev
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up --build
 ```
 
-In a second terminal:
+Open the app at `http://localhost:8080`; the API is at `http://localhost:3001`. The values in `.env.example` are for local testing only; replace the passwords and `JWT_SECRET` in `.env` for your own use. Use `docker compose down` to stop the stack while preserving the database.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+For local development with hot reload, run `npm run dev` in `backend/` and `frontend/` instead. This requires Node.js 22.12 or later and a MariaDB instance reachable at the `DB_HOST` and `DB_PORT` in `backend/.env`; the Compose database is intentionally not published to the host.
 
-Then open `http://localhost:5173`. Check the API at `http://localhost:3001/health`. If the backend prints `Nu mă pot conecta la baza de date`, the container is not running or the two `.env` files do not match. The backend requires Node.js 22.12 or later. The production build can be checked with `npm run build` from `frontend/`. The dark theme follows the operating system's `prefers-color-scheme` setting until the header toggle is used.
+The API health check is available at `http://localhost:3001/health`. The dark theme follows the operating system's `prefers-color-scheme` setting until the header toggle is used.
 
 ## AI usage
 
