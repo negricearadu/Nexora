@@ -4,8 +4,7 @@ import { parseId, validateEndpoint } from "../validation.js";
 
 const router = Router();
 
-// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
-const DEMO_USER_ID = 1;
+// Proprietatea fiecărui endpoint este determinată exclusiv de id-ul din token.
 
 // JOIN cu categorii, ca răspunsul să conțină și numele categoriei
 const SELECT_ENDPOINT = `
@@ -36,7 +35,7 @@ async function loadEndpoint(req, res) {
     return null;
   }
 
-  const endpoint = await getEndpoint(id, DEMO_USER_ID);
+  const endpoint = await getEndpoint(id, req.user.id);
   if (!endpoint) {
     res.status(404).json({ error: "Endpoint-ul nu există" });
     return null;
@@ -48,7 +47,7 @@ async function loadEndpoint(req, res) {
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_ENDPOINT} WHERE e.user_id = ? ORDER BY e.documented ASC, e.created_at DESC, e.id DESC`,
-    [DEMO_USER_ID],
+    [req.user.id],
   );
   res.json(rows.map(mapEndpoint));
 });
@@ -71,9 +70,9 @@ router.post("/", async (req, res) => {
   const [result] = await pool.query(
     `INSERT INTO endpoints (user_id, categorie_id, path, method, description, documented)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [DEMO_USER_ID, data.categorie_id, data.path, data.method, data.description, data.documented],
+    [req.user.id, data.categorie_id, data.path, data.method, data.description, data.documented],
   );
-  res.status(201).json(await getEndpoint(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getEndpoint(result.insertId, req.user.id));
 });
 
 // PATCH /endpoints/:id (modificare parțială)
@@ -96,9 +95,9 @@ router.patch("/:id", async (req, res) => {
   const set = columns.map((column) => `${column} = ?`).join(", ");
   await pool.query(
     `UPDATE endpoints SET ${set} WHERE id = ? AND user_id = ?`,
-    [...columns.map((column) => data[column]), endpoint.id, DEMO_USER_ID],
+    [...columns.map((column) => data[column]), endpoint.id, req.user.id],
   );
-  res.json(await getEndpoint(endpoint.id, DEMO_USER_ID));
+  res.json(await getEndpoint(endpoint.id, req.user.id));
 });
 
 // DELETE /endpoints/:id
@@ -108,7 +107,7 @@ router.delete("/:id", async (req, res) => {
 
   await pool.query("DELETE FROM endpoints WHERE id = ? AND user_id = ?", [
     endpoint.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });

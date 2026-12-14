@@ -1,0 +1,10 @@
+.container { width: min(100% - 40px, 1180px); margin: 0 auto; padding: 48px 0; }
+.wrap { max-width: 440px; margin: 0 auto; }
+.wrap h1 { margin-bottom: 20px; font-size: 1.4rem; }
+.form { display: flex; flex-direction: column; gap: 14px; }
+.form label { display: flex; flex-direction: column; gap: 5px; font-size: .88rem; font-weight: 650; }
+.form input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.form button { width: 100%; }
+.alt { margin: 18px 0 0; color: var(--muted); font-size: .9rem; }
+.alt a { color: var(--purple); text-decoration: underline; }
+.demo { margin: 10px 0 0; color: var(--muted); font-size: .8rem; }

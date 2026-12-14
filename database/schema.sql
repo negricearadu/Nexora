@@ -1,4 +1,4 @@
--- Schema Nexora, Etapa 10
+-- Schema Nexora, Etapa 11
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
 -- Entitatea temei este "endpoints"; categoriile grupează endpoint-urile (ca tag-urile din OpenAPI).
@@ -44,12 +44,15 @@ CREATE TABLE endpoints (
   INDEX idx_endpoints_user (user_id)
 );
 
--- Date inițiale
+-- Categorii comune, asemănătoare tag-urilor din OpenAPI
 INSERT INTO categorii (nume) VALUES ('Utilizatori'), ('Proiecte'), ('Autentificare');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11 (parola nu este folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@nexora.local', 'not-set-until-s11');
+-- Utilizatori demo (parola pentru amândoi: parola123; hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@nexora.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+  (2, 'Bogdan Demo', 'bogdan@nexora.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
 INSERT INTO endpoints (user_id, categorie_id, path, method, description, documented) VALUES
   (1, 1, '/users/{id}', 'GET', 'Returnează un utilizator după id', FALSE),
@@ -57,4 +60,6 @@ INSERT INTO endpoints (user_id, categorie_id, path, method, description, documen
   (1, 1, '/users/{id}', 'DELETE', 'Șterge un utilizator', FALSE),
   (1, 2, '/projects', 'GET', 'Listează proiectele API disponibile', TRUE),
   (1, 2, '/projects/{id}', 'PUT', 'Actualizează un proiect API', FALSE),
-  (1, NULL, '/health', 'GET', 'Endpoint fără categorie', FALSE);
+  (1, NULL, '/health', 'GET', 'Endpoint fără categorie', FALSE),
+  (2, 3, '/auth/login', 'POST', 'Autentifică utilizatorul', FALSE),
+  (2, 2, '/reports', 'GET', 'Listează rapoartele disponibile', FALSE);

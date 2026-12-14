@@ -131,6 +131,36 @@ The `Where` links below are local source references for the current working vers
 | S10-R8 | README Stage 10 section + AI log | [README.md](./README.md), [ai-log/etapa-10.md](./ai-log/etapa-10.md) | Read |
 | S10-R9 | Commit "Stage 10" pushed | GitHub commit permalink | **Manual:** commit with a message starting with `Stage 10: `, push, and add the permalink here |
 
+## Stage 11: authentication with JWT
+
+Nexora supports account registration and login with bcrypt-hashed passwords and JWTs. The API protects `/endpoints`; every list, create, read, update, and delete operation uses the authenticated user's id from the token. Users receive 404 when requesting another user's endpoint. Categories remain shared. Demo accounts are `ana@nexora.local` and `bogdan@nexora.local`, both with password `parola123`.
+
+The React app keeps the token in `localStorage`, verifies it through `/auth/me` after a refresh, redirects anonymous visitors to `/login`, and clears expired sessions. `localStorage` is a project-level simplicity tradeoff: scripts running on the page can read it; a production system should consider `httpOnly` cookies.
+
+Before starting the backend, copy `backend/.env.example` to `backend/.env` and replace the example `JWT_SECRET` with a generated secret. Do not commit `.env`:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+The SQL initialization script seeds the two demo users and their separate endpoints when MariaDB starts with a new data volume. For an existing Stage 10 database, back up any data you need before resetting the volume with `docker compose down -v`; then run `docker compose up -d` to load the new schema.
+
+### Stage 11 verification checklist
+
+The source links are local until this work is published. Add GitHub permalinks after committing.
+
+| ID | Requirement | Where | How to check |
+| --- | --- | --- | --- |
+| S11-R1 | Registration stores only a bcrypt password hash | [backend/src/routes/auth.js](./backend/src/routes/auth.js), [database/schema.sql](./database/schema.sql) | Register, then inspect `users.parola_hash` |
+| S11-R2 | Wrong password and unknown email return the same 401 message | [backend/src/routes/auth.js](./backend/src/routes/auth.js) | Compare both `/auth/login` responses |
+| S11-R3 | `/endpoints` rejects missing or invalid tokens | [backend/src/app.js](./backend/src/app.js), [backend/src/middleware/auth.js](./backend/src/middleware/auth.js) | Request `/endpoints` without a Bearer token |
+| S11-R4 | Different users see separate endpoint lists | [backend/src/routes/endpoints.js](./backend/src/routes/endpoints.js) | Log in as Ana and Bogdan |
+| S11-R5 | Other users' endpoint read, update, and delete return 404 | [backend/src/routes/endpoints.js](./backend/src/routes/endpoints.js) | Try GET, PATCH, and DELETE using another user's id |
+| S11-R6 | Endpoint ownership comes only from `req.user.id` | [backend/src/routes/endpoints.js](./backend/src/routes/endpoints.js) | Search for `DEMO_USER_ID` and client-supplied `user_id` |
+| S11-R7 | Refresh keeps a valid session; logout closes it | [frontend/src/auth/AuthContext.jsx](./frontend/src/auth/AuthContext.jsx), [frontend/src/components/Layout.jsx](./frontend/src/components/Layout.jsx) | Log in, refresh, then click `Ieșire` |
+| S11-R8 | README Stage 11 section and AI log are complete | [README.md](./README.md), [ai-log/etapa-11.md](./ai-log/etapa-11.md) | Read |
+| S11-R9 | Stage 11 commit is published | GitHub commit permalink | **Manual:** commit and push after reviewing; add the resulting permalink |
+
 ## Planned features
 
 - Upload OpenAPI files in YAML or JSON format
@@ -161,7 +191,8 @@ The `Where` links below are local source references for the current working vers
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT (local changes; publication pending)
+- [ ] Stage 12: Docker Compose
 
 ## Project structure
 
@@ -176,8 +207,11 @@ Nexora/
 │       ├── db.js             # mysql2 connection pool
 │       ├── server.js
 │       ├── validation.js
+│       ├── middleware/
+│       │   └── auth.js       # JWT authentication middleware
 │       └── routes/
 │           ├── categorii.js
+│           ├── auth.js
 │           └── endpoints.js
 ├── database/
 │   └── schema.sql       # Tables, foreign keys, and sample data
@@ -187,6 +221,7 @@ Nexora/
 │   ├── package.json
 │   ├── index.html
 │   └── src/
+│       ├── auth/                 # Authentication context and private routes
 │       ├── components/           # Reusable components and CSS Modules
 │       ├── pages/                # Routed list, detail, about, and 404 pages
 │       ├── api.js                # Centralized HTTP requests
